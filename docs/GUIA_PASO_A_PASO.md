@@ -21,7 +21,7 @@ Todos los textos entre comillas se copian tal cual en Genie One. Los números qu
 
 ## Paso 0. Preparar el workspace (15 min)
 
-1. **Creen su Free Edition** en [databricks.com/learn/free-edition](https://www.databricks.com/learn/free-edition) con un correo personal. Si ya tienen una cuenta, usen esa.
+1. **Creen su Free Edition** en [databricks.com/learn/free-edition](https://www.databricks.com/learn/free-edition) con un correo personal de **Gmail** (no uno de Microsoft). Si ya tienen una cuenta, usen esa.
 2. **Clonen el repositorio.** En el menú lateral, **Workspace > Create > Git folder**, con la URL `https://github.com/scaravacap/genie-one-talento-humano-workshop`. Es público, no pide credenciales.
 3. **Abran** `notebooks/01_inicializar_datos` dentro del Git folder.
 4. **Conecten el cómputo Serverless** (arriba a la derecha, es el único que ofrece Free Edition) y pulsen **Run all**. Tarda entre 1 y 2 minutos.

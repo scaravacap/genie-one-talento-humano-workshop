@@ -13,7 +13,7 @@ Ustedes clonan este repositorio, ejecutan un notebook que crea cuatro tablas y s
 
 ## Antes de empezar
 
-1. Una cuenta de [Databricks Free Edition](https://www.databricks.com/learn/free-edition) (gratis, con un correo).
+1. Una cuenta de [Databricks Free Edition](https://www.databricks.com/learn/free-edition) (gratis), creada con un correo personal de Gmail y no uno de Microsoft.
 2. Un Git folder con este repositorio: **Workspace > Create > Git folder**, URL `https://github.com/scaravacap/genie-one-talento-humano-workshop`.
 3. Cómputo **Serverless** en el notebook. Es el único que ofrece Free Edition.
 4. Ejecuten `notebooks/01_inicializar_datos` y esperen 1 a 2 minutos. Crea el catálogo `taller_genie`, el esquema `talento_humano` y las cuatro tablas.
@@ -80,7 +80,7 @@ Los datos son deterministas. Estas son las cifras que debe dar cada pregunta, pa
 - **Probado en un Free Edition limpio:** el notebook corre completo en 76 segundos y las verificaciones pasan; las preguntas de los pasos 2, 3 y 4 de la guía devuelven respuestas coherentes con la tabla de cifras (se probaron mediante el CLI de Databricks, que usa el mismo servicio que el chat de Genie One); el tablero de `dashboards/` se crea desde la API y su consulta devuelve 16.000 matrículas.
 - **No probado:** memoria, skills y tareas recurrentes de Genie One, Genie Code y la apertura del tablero desde el Git folder, porque dependen de la interfaz web. Pruébenlos un día antes con una cuenta Free Edition nueva.
 - **Genie no siempre responde igual.** El ejercicio del paso 4 (1.042 frente a 1.380) salió así en nuestras pruebas. Si en la sesión Genie cuenta bien las dos escrituras, el ejercicio sigue sirviendo: pidan que muestre los valores distintos de `Aprobacion_Curso`.
-- **Cada persona crea su propio workspace.** Las tablas no se comparten entre participantes. Pidan un correo personal a quien no tenga cuenta con anticipación.
+- **Cada persona crea su propio workspace.** Las tablas no se comparten entre participantes. Pidan un correo personal de Gmail a quien no tenga cuenta con anticipación.
 - **Todo es sintético.** Ningún documento, correo ni persona es real. Los nombres de responsables son inventados.
 
 ## Estructura del repositorio
