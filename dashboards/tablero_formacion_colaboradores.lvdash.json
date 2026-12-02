@@ -1,0 +1,1041 @@
+{
+  "datasets": [
+    {
+      "name": "ds_formacion",
+      "displayName": "Formación de colaboradores",
+      "queryLines": [
+        "SELECT DATE(a.Fecha_Matricula) AS fecha_matricula, a.Documento AS documento, a.Id_Formacion AS id_formacion, ",
+        "f.Nombre_Formacion AS nombre_formacion, COALESCE(c.Categoria, 'Sin clasificar') AS categoria, ",
+        "COALESCE(s.Subtema, 'Sin clasificar') AS subtema, f.Modalidad AS modalidad, f.Nivel_Dominio AS nivel_dominio, ",
+        "a.Tipo_Matricula AS tipo_matricula, a.Avance_Curso AS estado_avance, ",
+        "CASE WHEN a.Avance_Curso = 'Finalizado' THEN 1 ELSE 0 END AS finalizado, ",
+        "CASE WHEN LOWER(TRIM(a.Aprobacion_Curso)) = 'aprobado' THEN 1 ELSE 0 END AS aprobado, ",
+        "CASE WHEN a.Avance_Curso = 'Finalizado' AND LOWER(TRIM(a.Aprobacion_Curso)) <> 'aprobado' THEN 1 ELSE 0 END AS no_aprobado, ",
+        "TRY_CAST(REPLACE(a.Calificacion, ',', '.') AS DOUBLE) AS calificacion, ",
+        "TRY_CAST(REPLACE(f.Duracion_Total, ',', '.') AS DOUBLE) AS duracion_horas ",
+        "FROM ao_asistencias_formaciones a ",
+        "INNER JOIN ao_catalogo_formaciones f ON a.Id_Formacion = f.Id_Formacion ",
+        "LEFT JOIN ao_categoria c ON f.Id_Categoria = c.Id_Categoria ",
+        "LEFT JOIN ao_subtema s ON f.Id_Subtema = s.Id_Subtema"
+      ],
+      "columns": [
+        {
+          "displayName": "Total matrículas",
+          "description": "Cantidad de registros de matrícula",
+          "expression": "COUNT(`id_formacion`)"
+        },
+        {
+          "displayName": "Colaboradores únicos",
+          "description": "Colaboradores con al menos una matrícula",
+          "expression": "COUNT(DISTINCT `documento`)"
+        },
+        {
+          "displayName": "Tasa de finalización",
+          "description": "Proporción de matrículas finalizadas",
+          "expression": "SUM(`finalizado`) * 1.0 / COUNT(`id_formacion`)"
+        },
+        {
+          "displayName": "Tasa de aprobación",
+          "description": "Proporción aprobada entre matrículas finalizadas",
+          "expression": "SUM(`aprobado`) * 1.0 / NULLIF(SUM(`finalizado`), 0)"
+        },
+        {
+          "displayName": "Calificación promedio",
+          "description": "Calificación promedio de cursos finalizados",
+          "expression": "AVG(`calificacion`)"
+        }
+      ],
+      "catalog": "taller_genie",
+      "schema": "talento_humano"
+    }
+  ],
+  "pages": [
+    {
+      "name": "resumen",
+      "displayName": "Resumen ejecutivo",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "titulo",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Formación de colaboradores"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "subtitulo",
+            "multilineTextboxSpec": {
+              "lines": [
+                "Seguimiento integral de participación, avance y resultados. Usa los filtros globales para analizar periodos, categorías, modalidades y niveles de dominio."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_matriculas",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_formacion",
+                  "fields": [
+                    {
+                      "name": "measure(Total matrículas)",
+                      "expression": "MEASURE(`Total matrículas`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Total matrículas)",
+                  "displayName": "Matrículas",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Total matrículas"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_colaboradores",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_formacion",
+                  "fields": [
+                    {
+                      "name": "measure(Colaboradores únicos)",
+                      "expression": "MEASURE(`Colaboradores únicos`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Colaboradores únicos)",
+                  "displayName": "Colaboradores",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Colaboradores únicos"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_finalizacion",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_formacion",
+                  "fields": [
+                    {
+                      "name": "measure(Tasa de finalización)",
+                      "expression": "MEASURE(`Tasa de finalización`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Tasa de finalización)",
+                  "displayName": "Finalización",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Tasa de finalización"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_aprobacion",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_formacion",
+                  "fields": [
+                    {
+                      "name": "measure(Tasa de aprobación)",
+                      "expression": "MEASURE(`Tasa de aprobación`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Tasa de aprobación)",
+                  "displayName": "Aprobación",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Tasa de aprobación"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "tendencia_matriculas",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_formacion",
+                  "fields": [
+                    {
+                      "name": "monthly(fecha_matricula)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `fecha_matricula`)"
+                    },
+                    {
+                      "name": "count(id_formacion)",
+                      "expression": "COUNT(`id_formacion`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "ASC",
+                      "expression": "DATE_TRUNC(\"MONTH\", `fecha_matricula`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(fecha_matricula)",
+                  "displayName": "Mes",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "count(id_formacion)",
+                  "displayName": "Matrículas",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Evolución mensual de matrículas"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "avance_matriculas",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_formacion",
+                  "fields": [
+                    {
+                      "name": "estado_avance",
+                      "expression": "`estado_avance`"
+                    },
+                    {
+                      "name": "count(id_formacion)",
+                      "expression": "COUNT(`id_formacion`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "count(id_formacion)",
+                  "displayName": "Matrículas",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "estado_avance",
+                  "displayName": "Estado",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "Finalizado",
+                        "color": "#00897B"
+                      },
+                      {
+                        "value": "En curso",
+                        "color": "#F4A261"
+                      },
+                      {
+                        "value": "Sin iniciar",
+                        "color": "#8D99AE"
+                      }
+                    ]
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Estado de avance"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "matriculas_categoria",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_formacion",
+                  "fields": [
+                    {
+                      "name": "categoria",
+                      "expression": "`categoria`"
+                    },
+                    {
+                      "name": "count(id_formacion)",
+                      "expression": "COUNT(`id_formacion`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "COUNT(`id_formacion`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fields": [
+                    {
+                      "fieldName": "count(id_formacion)",
+                      "displayName": "Matrículas"
+                    }
+                  ],
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "categoria",
+                  "displayName": "Categoría",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "value",
+                      "direction": "descending"
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Demanda por categoría"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "resultados_modalidad",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_formacion",
+                  "fields": [
+                    {
+                      "name": "modalidad",
+                      "expression": "`modalidad`"
+                    },
+                    {
+                      "name": "measure(Tasa de finalización)",
+                      "expression": "MEASURE(`Tasa de finalización`)"
+                    },
+                    {
+                      "name": "measure(Tasa de aprobación)",
+                      "expression": "MEASURE(`Tasa de aprobación`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "mark": {
+                "layout": "group"
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "modalidad",
+                  "displayName": "Modalidad",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fields": [
+                    {
+                      "fieldName": "measure(Tasa de finalización)",
+                      "displayName": "Finalización",
+                      "format": {
+                        "type": "number-percent",
+                        "decimalPlaces": {
+                          "type": "max",
+                          "places": 1
+                        }
+                      }
+                    },
+                    {
+                      "fieldName": "measure(Tasa de aprobación)",
+                      "displayName": "Aprobación",
+                      "format": {
+                        "type": "number-percent",
+                        "decimalPlaces": {
+                          "type": "max",
+                          "places": 1
+                        }
+                      }
+                    }
+                  ],
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Resultados por modalidad"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 11,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "detalle_cursos",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_formacion",
+                  "fields": [
+                    {
+                      "name": "nombre_formacion",
+                      "expression": "`nombre_formacion`"
+                    },
+                    {
+                      "name": "categoria",
+                      "expression": "`categoria`"
+                    },
+                    {
+                      "name": "modalidad",
+                      "expression": "`modalidad`"
+                    },
+                    {
+                      "name": "count(id_formacion)",
+                      "expression": "COUNT(`id_formacion`)"
+                    },
+                    {
+                      "name": "measure(Tasa de finalización)",
+                      "expression": "MEASURE(`Tasa de finalización`)"
+                    },
+                    {
+                      "name": "measure(Tasa de aprobación)",
+                      "expression": "MEASURE(`Tasa de aprobación`)"
+                    },
+                    {
+                      "name": "measure(Calificación promedio)",
+                      "expression": "MEASURE(`Calificación promedio`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "COUNT(`id_formacion`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "nombre_formacion",
+                    "displayName": "Formación"
+                  },
+                  {
+                    "fieldName": "categoria",
+                    "displayName": "Categoría"
+                  },
+                  {
+                    "fieldName": "modalidad",
+                    "displayName": "Modalidad"
+                  },
+                  {
+                    "fieldName": "count(id_formacion)",
+                    "displayName": "Matrículas"
+                  },
+                  {
+                    "fieldName": "measure(Tasa de finalización)",
+                    "displayName": "Finalización",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "measure(Tasa de aprobación)",
+                    "displayName": "Aprobación",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "measure(Calificación promedio)",
+                    "displayName": "Calificación",
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Detalle por formación"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 17,
+            "width": 12,
+            "height": 7
+          }
+        }
+      ]
+    },
+    {
+      "name": "evolucion_categoria",
+      "displayName": "Evolución por categoría",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "titulo_evolucion_categoria",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Evolución mensual de matrículas por categoría"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "subtitulo_evolucion_categoria",
+            "multilineTextboxSpec": {
+              "lines": [
+                "Compara la demanda de formación a través del tiempo. Selecciona una o varias categorías para facilitar el análisis de tendencias."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "selector_categoria_evolucion",
+            "queries": [
+              {
+                "name": "q_categoria_evolucion",
+                "query": {
+                  "datasetName": "ds_formacion",
+                  "fields": [
+                    {
+                      "name": "categoria",
+                      "expression": "`categoria`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "categoria",
+                    "displayName": "Categoría",
+                    "queryName": "q_categoria_evolucion"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Categorías a comparar"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "linea_mensual_categoria",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_formacion",
+                  "fields": [
+                    {
+                      "name": "monthly(fecha_matricula)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `fecha_matricula`)"
+                    },
+                    {
+                      "name": "categoria",
+                      "expression": "`categoria`"
+                    },
+                    {
+                      "name": "count(id_formacion)",
+                      "expression": "COUNT(`id_formacion`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "ASC",
+                      "expression": "DATE_TRUNC(\"MONTH\", `fecha_matricula`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(fecha_matricula)",
+                  "displayName": "Mes",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "count(id_formacion)",
+                  "displayName": "Matrículas",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "categoria",
+                  "displayName": "Categoría",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Matrículas mensuales por categoría"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 12,
+            "height": 7
+          }
+        }
+      ]
+    },
+    {
+      "name": "filtros",
+      "displayName": "Filtros",
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "filtro_fecha",
+            "queries": [
+              {
+                "name": "q_fecha",
+                "query": {
+                  "datasetName": "ds_formacion",
+                  "fields": [
+                    {
+                      "name": "fecha_matricula",
+                      "expression": "`fecha_matricula`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-date-range-picker",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "fecha_matricula",
+                    "displayName": "Fecha de matrícula",
+                    "queryName": "q_fecha"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Fecha de matrícula"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro_categoria",
+            "queries": [
+              {
+                "name": "q_categoria",
+                "query": {
+                  "datasetName": "ds_formacion",
+                  "fields": [
+                    {
+                      "name": "categoria",
+                      "expression": "`categoria`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "categoria",
+                    "displayName": "Categoría",
+                    "queryName": "q_categoria"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Categoría"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro_modalidad",
+            "queries": [
+              {
+                "name": "q_modalidad",
+                "query": {
+                  "datasetName": "ds_formacion",
+                  "fields": [
+                    {
+                      "name": "modalidad",
+                      "expression": "`modalidad`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "modalidad",
+                    "displayName": "Modalidad",
+                    "queryName": "q_modalidad"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Modalidad"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro_nivel",
+            "queries": [
+              {
+                "name": "q_nivel",
+                "query": {
+                  "datasetName": "ds_formacion",
+                  "fields": [
+                    {
+                      "name": "nivel_dominio",
+                      "expression": "`nivel_dominio`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "nivel_dominio",
+                    "displayName": "Nivel de dominio",
+                    "queryName": "q_nivel"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Nivel de dominio"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#F5F7FA",
+        "dark": "#17202A"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "fontColor": {
+        "light": "#183B56",
+        "dark": "#E8ECF0"
+      },
+      "selectionColor": {
+        "light": "#0072B2",
+        "dark": "#56B4E9"
+      },
+      "visualizationColors": [
+        "#0072B2",
+        "#E69F00",
+        "#009E73",
+        "#CC79A7",
+        "#D55E00",
+        "#56B4E9",
+        "#F0E442"
+      ],
+      "widgetHeaderAlignment": "LEFT",
+      "widgetCornerRadius": 10,
+      "fontFamily": "Inter"
+    }
+  }
+}
